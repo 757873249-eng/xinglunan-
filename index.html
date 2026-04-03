@@ -1,0 +1,297 @@
+<!-- 简化版代码结构 -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>钱弘俶的选择 | 寻己·千百度</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 32px 24px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .title { 
+            font-size: 28px; 
+            font-weight: bold; 
+            text-align: center; 
+            margin-bottom: 8px;
+            color: #f0e6a0;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 16px;
+        }
+        .story-box {
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 32px;
+            line-height: 1.8;
+            color: #e0e0e0;
+            font-size: 16px;
+            border-left: 4px solid #f0e6a0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .option-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 60px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+        .option-btn:hover {
+            background: rgba(240,230,160,0.2);
+            border-color: #f0e6a0;
+            transform: translateX(8px);
+        }
+        .reset-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 40px;
+            padding: 12px 24px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .ending-card {
+            text-align: center;
+        }
+        .ending-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        .ending-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #f0e6a0;
+        }
+        .ending-text {
+            line-height: 1.8;
+            margin-bottom: 24px;
+            color: #e0e0e0;
+        }
+        .share-tip {
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 16px;
+        }
+        @media (max-width: 500px) {
+            .game-container { padding: 24px 16px; }
+            .story-box { padding: 18px; font-size: 14px; }
+            .option-btn { padding: 12px 20px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="game">
+    <!-- 动态内容由JS渲染 -->
+</div>
+
+<script>
+    // 游戏状态
+    let state = {
+        scene: 'intro', // intro, question, ending
+        step: 0,
+        choices: [],
+        ending: null
+    };
+
+    // 剧本数据
+    const gameData = {
+        intro: {
+            title: "钱弘俶的选择",
+            story: "公元978年，你，钱弘俶，吴越国王。\n\n北宋大军南下，势如破竹。你的选择，将决定：\n• 吴越国十三州八十六县百姓的生死\n• 钱氏家族三百年的基业\n• 后世史书对你的评价\n\n你会怎么选？",
+            button: "开始"
+        },
+        questions: [
+            {
+                text: "第一问：面对北宋的威胁，你的态度是？",
+                options: [
+                    { text: "整军备战，与北宋决一死战", nextStep: 1, effect: "A" },
+                    { text: "献土纳贡，称臣于北宋", nextStep: 1, effect: "B" },
+                    { text: "联契丹抗宋，借外力自保", nextStep: 1, effect: "C" }
+                ]
+            },
+            {
+                text: "第二问：做出这个选择之后，你会？",
+                options: {
+                    A: [
+                        { text: "坚守到底，誓与吴越共存亡", ending: "A1" },
+                        { text: "城破之时，才后悔没有早做打算", ending: "A2" }
+                    ],
+                    B: [
+                        { text: "主动纳土归宋，保全百姓", ending: "B1" },
+                        { text: "观望拖延，待价而沽", ending: "B2" }
+                    ],
+                    C: [
+                        { text: "引狼入室，与契丹结盟", ending: "C1" },
+                        { text: "发现契丹不可靠，及时止损", ending: "C2" }
+                    ]
+                }
+            }
+        ],
+        endings: {
+            A1: {
+                icon: "⚔️",
+                title: "【结局：孤城落日】",
+                text: "你选择了坚守到底。\n\n吴越军队殊死抵抗，但北宋大军势不可挡。城破之日，你立于王宫之上，望着满城烽火，对天叹息。\n\n百姓死伤过半，钱氏宗庙被焚。史书上，你被记为“愚忠之君”，以一己之私连累苍生。\n\n临终前你才明白：有些坚守，是成全了自己，却辜负了所有人。",
+                quote: "“若知今日，当初为何不放？”"
+            },
+            A2: {
+                icon: "💔",
+                title: "【结局：迟来的悔悟】",
+                text: "你选择了备战，却高估了吴越的实力。\n\n三战三败，国土沦丧。当你终于决定投降时，北宋已不需要你的诚意。\n\n你被押解北上，路过汴京街头，听见百姓议论：“吴越王早该纳土，何苦让百姓遭此劫难？”\n\n你无言以对。",
+                quote: "“有些门，关上就再也打不开了。”"
+            },
+            B1: {
+                icon: "🍂",
+                title: "【结局：纳土归宋】",
+                text: "你选择了主动献出吴越国土。\n\n朝堂上，有人骂你懦弱，有人叹你识时务。但你记得北上途中见过的白骨与饥民。\n\n你只说了一句：“舍一家一姓之荣，保千万生灵之安。”\n\n宋太宗大喜，封你为邓王，赐礼贤宅。你离开杭州那天，百姓夹道相送，泪流满面。\n\n千年之后，杭州百姓在西湖边为你立祠。每年秋天，桂花落满庭院。",
+                quote: "“你找到自己了吗？找到了。不在王位上，在桂花香里。”"
+            },
+            B2: {
+                icon: "⏳",
+                title: "【结局：错失良机】",
+                text: "你选择了观望。\n\n既不全心备战，也不诚心归附。北宋使者来了又去，你始终给不出明确答复。\n\n直到宋太宗失去耐心，大军压境。此时你再想纳土，已经晚了——对方要的不是归顺，是征服。\n\n你被囚于汴京，郁郁而终。钱氏后人叹：“若祖父早做决断，何至如此？”",
+                quote: "“在历史的关键时刻，犹豫就是最大的错误。”"
+            },
+            C1: {
+                icon: "🐺",
+                title: "【结局：引狼入室】",
+                text: "你选择了联契丹抗宋。\n\n契丹援兵来了，但也带来了掠夺。吴越百姓刚躲过宋军，又遭契丹洗劫。\n\n更糟的是，此举给了北宋出兵的借口：“吴越勾结外敌，当讨之。”\n\n南北夹击之下，吴越迅速灭亡。你成了“里通外国”的罪人，史书留骂名。",
+                quote: "“借来的刀，最先砍的是自己。”"
+            },
+            C2: {
+                icon: "🌅",
+                title: "【结局：幡然悔悟】",
+                text: "你最初想借契丹之力抗宋，但很快发现这是饮鸩止渴。\n\n契丹人比宋人更残暴。你及时终止了联盟，转向北宋求和。虽然错过了最佳时机，但终究保住了百姓。\n\n宋太宗接受了你迟来的归顺，但钱氏子孙再未得重用。你在汴京度过余生，常对子孙说：“有些路，走过才知道是错的。知错能改，善莫大焉。”",
+                quote: "“走过的弯路，也是路。只要最后走对了。”"
+            }
+        }
+    };
+
+    function render() {
+        const container = document.getElementById('game');
+        if (state.scene === 'intro') {
+            container.innerHTML = `
+                <div class="title">${gameData.intro.title}</div>
+                <div class="subtitle">· 历史互动叙事 ·</div>
+                <div class="story-box">${gameData.intro.story.replace(/\n/g, '<br>')}</div>
+                <div class="options">
+                    <button class="option-btn" onclick="startGame()">${gameData.intro.button}</button>
+                </div>
+                <div class="share-tip" style="text-align:center;">千年前的选择，今日由你决定</div>
+            `;
+        } 
+        else if (state.scene === 'question') {
+            const q = gameData.questions[state.step];
+            let optionsHtml = '';
+            if (state.step === 0) {
+                // 第一问
+                optionsHtml = q.options.map(opt => 
+                    `<button class="option-btn" onclick="makeChoice('${opt.effect}')">${opt.text}</button>`
+                ).join('');
+            } else {
+                // 第二问，根据第一问结果获取选项
+                const firstChoice = state.choices[0];
+                const opts = gameData.questions[1].options[firstChoice];
+                optionsHtml = opts.map(opt => 
+                    `<button class="option-btn" onclick="makeEnding('${opt.ending}')">${opt.text}</button>`
+                ).join('');
+            }
+            container.innerHTML = `
+                <div class="title">钱弘俶的选择</div>
+                <div class="subtitle">第${state.step + 1}/2 问</div>
+                <div class="story-box">${q.text}</div>
+                <div class="options">${optionsHtml}</div>
+                ${state.step > 0 ? '<div class="reset-btn" onclick="resetGame()">← 重新开始</div>' : '<div class="reset-btn" onclick="resetGame()">重新开始</div>'}
+            `;
+        }
+        else if (state.scene === 'ending') {
+            const e = gameData.endings[state.ending];
+            container.innerHTML = `
+                <div class="ending-card">
+                    <div class="ending-icon">${e.icon}</div>
+                    <div class="ending-title">${e.title}</div>
+                    <div class="ending-text">${e.text.replace(/\n/g, '<br>')}</div>
+                    <div style="font-style:italic; color:#f0e6a0; margin-bottom:24px;">${e.quote}</div>
+                    <div class="options">
+                        <button class="option-btn" onclick="resetGame()">重新开始</button>
+                        <button class="option-btn" onclick="shareEnding()">📤 分享结局</button>
+                    </div>
+                    <div class="share-tip">截图分享到朋友圈，让更多人参与选择</div>
+                </div>
+            `;
+        }
+    }
+
+    function startGame() {
+        state = { scene: 'question', step: 0, choices: [], ending: null };
+        render();
+    }
+
+    function makeChoice(choice) {
+        state.choices.push(choice);
+        state.step = 1;
+        render();
+    }
+
+    function makeEnding(endingId) {
+        state.ending = endingId;
+        state.scene = 'ending';
+        render();
+    }
+
+    function resetGame() {
+        state = { scene: 'intro', step: 0, choices: [], ending: null };
+        render();
+    }
+
+    function shareEnding() {
+        // 提示截图分享
+        alert('截图保存本页面，分享到朋友圈或班级群，让更多同学体验历史抉择！\n\n#寻己千百度 #太平年 #思政课');
+    }
+
+    // 初始化
+    render();
+</script>
+</body>
+</html>
